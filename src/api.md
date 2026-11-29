@@ -663,9 +663,11 @@ Here you can pass an array of bars to draw several on one screen.
 | `color` | `JSON` | `{"r":255, "g":255, "b":255}` | RGB color (or `hexColor`) |
 | `hexColor` | `String` | `#FFFFFF` | Alternative to `color` |
 
-#### Bar color effects (unreleased)
+<a id="bar-color-effects-unreleased"></a>
 
-This feature requires a development build of PixelIt with bar color effects.
+#### Bar color effects
+
+Bar color effects are available in the [PixelIt 3.2.0-rc.1 release candidate](https://github.com/pixelit-project/PixelIt/releases/tag/3.2.0-rc.1).
 Stable firmware 3.1.0 supports solid-color bars.
 
 Use these optional fields in `bar` or in each entry of `bars`. The options work
@@ -697,7 +699,7 @@ their effects statically. Bars are hidden during scrolling text frames.
 
 In the matching WebUI build, open **JSON Designer > Lines** and expand the color
 effects for the line you want to edit. For Home Assistant, see
-[Bar color effects](homeassistant.html#bar-color-effects-unreleased).
+[Bar color effects](homeassistant.html#bar-color-effects).
 
 ### Set GPIO
 

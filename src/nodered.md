@@ -274,9 +274,12 @@ Screen Init sets the screen name and display duration in seconds.
 - **Screen Name**: Not relevant for alerts, but important for screens as this name is used in the playlist.
 - **Duration**: The duration of the alert/screen in seconds, this value can also be passed dynamically by passing the message property in double braces. Set `msg.duration` and access it with <span v-pre>`{{duration}}`</span>.
 
-### Text color effects (unreleased)
+<a id="text-color-effects-unreleased"></a>
 
-In the development version of the Text node, set **Color effect** to
+### Text color effects
+
+In [node-red-contrib-pixelit 1.0.1](https://www.npmjs.com/package/node-red-contrib-pixelit/v/1.0.1),
+open the Text node and set **Color effect** to
 **Gradient** or **Rainbow**. Select an end color for a gradient. Choose one
 of eight directions or leave **By character** selected for static
 per-character colors. Set **Cycle** to 250–60000 milliseconds for motion.
@@ -290,10 +293,10 @@ options require matching firmware. See the [text color API fields](api.html#grad
 
 ### Bar
 
-The Bar node is available in the development version of
-`node-red-contrib-pixelit`. Color effects require a development build of
-PixelIt firmware that supports [bar color effects](api.html#bar-color-effects-unreleased).
-Stable firmware 3.1.0 supports solid-color bars.
+The Bar node is available in [node-red-contrib-pixelit 1.0.1](https://www.npmjs.com/package/node-red-contrib-pixelit/v/1.0.1).
+Use the [PixelIt 3.2.0-rc.1 release candidate](https://github.com/pixelit-project/PixelIt/releases/tag/3.2.0-rc.1)
+for [bar color effects](api.html#bar-color-effects). Stable firmware 3.1.0
+supports solid-color bars.
 
 Connect **Screen Init → Bar → Alert Screen → Core** to show a bar immediately,
 or use **Screen Data Update** in place of **Alert Screen** to save it. Chain

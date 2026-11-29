@@ -179,10 +179,13 @@ Saved screens and playlists survive a Home Assistant restart. Rotation pauses wh
 
 MQTT can remain enabled, but its discovered entities are separate. Avoid running playlists from Home Assistant and Node-RED on the same display simultaneously.
 
-### Bar color effects (unreleased)
+<a id="bar-color-effects-unreleased"></a>
 
-Bar effects require development builds of both PixelIt firmware and the custom
-Home Assistant integration. In **Developer tools > Actions**, open **Bar
+### Bar color effects
+
+Use the [PixelIt 3.2.0-rc.1 release candidate](https://github.com/pixelit-project/PixelIt/releases/tag/3.2.0-rc.1)
+with [version 2.5.2 of the custom integration](https://github.com/pixelit-project/ha-pixelit/releases/tag/v2.5.2).
+In **Developer tools > Actions**, open **Bar
 effects** and enter a YAML list in **Bars (YAML)**. Each bar can have a solid
 color, a gradient or a rainbow, an optional color cycle and individual LED
 colors.
@@ -217,7 +220,7 @@ to 64 positions per bar, with `null` keeping the regular color at that position.
 A screen can contain up to 32 bars, subject to the display's payload budget.
 
 **Advanced > Screen** also accepts a firmware-format `bar` object or `bars` array.
-See the [bar API fields](api.html#bar-color-effects-unreleased).
+See the [bar API fields](api.html#bar-color-effects).
 
 ### Upgrading from PixelIt Liveview
 
