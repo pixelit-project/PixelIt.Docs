@@ -29,30 +29,33 @@ class WebflasherTests(unittest.TestCase):
         def fetch(url):
             return stable if url.endswith('/latest') else (first if url.endswith('page=1') else second)
         self.assertEqual(webflasher.latest_releases(fetch), (stable, beta))
+        rc = release("v2.7.0-rc.0", "2026-11-01T00:00:00Z", True)
+        second.append(rc)
+        self.assertEqual(webflasher.latest_releases(fetch), (stable, rc))
 
     def test_stable_only_when_no_beta_exists(self):
         stable = release("v2.6.0")
         self.assertEqual(webflasher.latest_releases(lambda url: stable if url.endswith('/latest') else []),
                          (stable, None))
 
-    def test_generation_removes_unselected_assets(self):
+    def test_generation_keeps_latest_rc_and_removes_older_assets(self):
         stable = release("v2.6.0")
-        beta = release("v2.7.0-beta.10", prerelease=True)
+        rc = release("v2.7.0-rc.0", prerelease=True)
         old = release("v3.0.0-beta", prerelease=True)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'firmware').mkdir()
-            for item in (stable, beta, old):
+            for item in (stable, rc, old):
                 for asset in item['assets']:
                     (root / 'firmware' / asset['name']).touch()
             (root / 'manifest').mkdir()
             (root / 'manifest' / 'manifest_orphan.json').write_text('{}')
             (root / 'manifest' / 'README.txt').write_text('keep')
-            with patch.object(webflasher, 'ROOT', root), patch.object(webflasher, 'latest_releases', return_value=(stable, beta)):
+            with patch.object(webflasher, 'ROOT', root), patch.object(webflasher, 'latest_releases', return_value=(stable, rc)):
                 webflasher.main()
             entries = json.loads((root / 'meta.json').read_text())
-            self.assertEqual([entry['version'] for entry in entries], ['v2.6.0'] * 2 + ['v2.7.0-beta.10'] * 2)
-            self.assertTrue(all(entry['beta'] for entry in entries[2:]))
+            self.assertEqual([entry['version'] for entry in entries], ['v2.6.0'] * 2 + ['v2.7.0-rc.0'] * 2)
+            self.assertTrue(all(entry['prerelease'] for entry in entries[2:]))
             self.assertEqual({entry['full-upgrade'] for entry in entries[:2]}, {False, True})
             self.assertEqual(len(list((root / 'manifest').glob('*.json'))), 4)
             self.assertEqual(len(list((root / 'firmware').glob('*.bin'))), 4)

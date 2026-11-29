@@ -15,6 +15,9 @@ PATTERN = re.compile(
 )
 
 
+PRERELEASE_TAG = re.compile(r"v?\d+\.\d+\.\d+-(?:beta|rc)(?:\.\d+)*")
+
+
 def github_json(url):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "PixelIt.Docs"}
     if os.environ.get("GITHUB_TOKEN"):
@@ -29,23 +32,23 @@ def latest_releases(fetch=github_json):
         raise ValueError("GitHub latest must identify a published stable release")
 
     # Search all pages: version numbers and API ordering do not establish recency.
-    betas = []
+    prereleases = []
     page = 1
     while True:
         releases = fetch(f"{API}?per_page=100&page={page}")
-        betas.extend(
+        prereleases.extend(
             release for release in releases
             if not release.get("draft") and release.get("prerelease")
-            and re.fullmatch(r"v?\d+\.\d+\.\d+-beta(?:\.\d+)*", release["tag_name"])
+            and PRERELEASE_TAG.fullmatch(release["tag_name"])
             and release.get("published_at")
         )
         if len(releases) < 100:
             break
         page += 1
-    beta = max(betas, key=lambda r: datetime.fromisoformat(
+    prerelease = max(prereleases, key=lambda r: datetime.fromisoformat(
         r["published_at"].replace("Z", "+00:00")
     ), default=None)
-    return stable, beta
+    return stable, prerelease
 
 
 def firmware_data(filename):
@@ -57,6 +60,7 @@ def firmware_data(filename):
     return {
         "version": version,
         "beta": "-beta" in version,
+        "prerelease": bool(PRERELEASE_TAG.fullmatch(version)),
         "testing": "-testing" in version,
         "chipFamily": "ESP32-C3" if chip == "ESP32C3" else chip,
         "enviroment": match["board"],

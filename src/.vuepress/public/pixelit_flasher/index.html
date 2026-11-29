@@ -204,9 +204,9 @@
 
   function updateSelection() {
     button.manifest = selectElement.value;
-    const beta = selectElement.selectedOptions[0]?.dataset.beta === 'true';
-    document.getElementById('releaseNote').textContent = beta
-      ? 'Beta prerelease: intended for testing and may contain bugs.'
+    const prerelease = selectElement.selectedOptions[0]?.dataset.prerelease === 'true';
+    document.getElementById('releaseNote').textContent = prerelease
+      ? 'Prerelease: intended for testing and may contain bugs.'
       : 'Stable release: recommended for everyday use.';
   }
 
@@ -217,11 +217,12 @@
     if (!response.ok) throw new Error('Firmware metadata could not be loaded.');
     const data = await response.json();
     selectElement.replaceChildren();
-    const versionsData_Release = data.filter(x => x.beta == false && x.testing == false);
-    const versionsData_Beta = data.filter(x => x.beta == true);
+    const isPrerelease = entry => entry.prerelease ?? entry.beta;
+    const stableVersions = data.filter(entry => !isPrerelease(entry) && !entry.testing);
+    const prereleaseVersions = data.filter(isPrerelease);
 
-    addGroup('Stable (recommended)', versionsData_Release);
-    addGroup('Beta (prerelease)', versionsData_Beta);
+    addGroup('Stable (recommended)', stableVersions);
+    addGroup('Prerelease', prereleaseVersions);
 
     function addGroup(releaseType, releaseData) {
       const chipFamilys = [...new Set(releaseData.map(x => x.chipFamily))];
@@ -237,7 +238,7 @@
         data.forEach(x => {
           const option = document.createElement('option');
           option.value = `./manifest/${x.manifest}`;
-          option.dataset.beta = String(x.beta);
+          option.dataset.prerelease = String(isPrerelease(x));
           option.text = `${x.version.replace('v', '')} (${x.chipFamily}) ${x.enviroment} ${x.chipFamily.startsWith('ESP32') ? `${x['full-upgrade'] ? '[ first install ]' : '[ update ]'}` : ''}`;
           group.appendChild(option);
         });
