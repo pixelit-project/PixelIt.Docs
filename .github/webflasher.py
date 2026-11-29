@@ -1,16 +1,20 @@
+import argparse
 import json
 import os
 import re
+import shutil
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 
 ROOT = Path("src/.vuepress/public/pixelit_flasher")
 API = "https://api.github.com/repos/pixelit-project/PixelIt/releases"
 PATTERN = re.compile(
-    r"firmware_(?P<version>v?\d+\.\d+\.\d+(?:-[^_]+)?)_"
-    r"(?P<chip>ESP32C3|ESP32|ESP8266)_(?P<board>[^.]+)"
+    r"firmware_(?P<version>v?\d+\.\d+\.\d+(?:-[^_/]+)?)_"
+    r"(?P<chip>ESP32C3|ESP32|ESP8266)_(?P<board>[^./]+)"
     r"(?P<full>\.full-upgrade)?\.bin"
 )
 
@@ -91,11 +95,45 @@ def select_firmware(entries, releases):
     return selected
 
 
-def main():
+def download_missing_firmware(firmware_dir, releases):
+    with TemporaryDirectory(dir=firmware_dir.parent) as directory:
+        staging = Path(directory)
+        for release in filter(None, releases):
+            tag = release["tag_name"]
+            for asset in release["assets"]:
+                name = asset["name"]
+                match = PATTERN.fullmatch(name)
+                if not match or match["version"].removeprefix("v") != tag.removeprefix("v"):
+                    continue
+                if (firmware_dir / name).is_file():
+                    continue
+                print(f"Downloading release asset: {name}")
+                url = f"https://github.com/pixelit-project/PixelIt/releases/download/{quote(tag, safe='')}/{quote(name, safe='')}"
+                target = staging / name
+                with urlopen(url, timeout=60) as response, target.open("wb") as output:
+                    shutil.copyfileobj(response, output)
+                if not asset["size"] or target.stat().st_size != asset["size"]:
+                    raise ValueError(f"Unexpected download size for {name}")
+
+        filenames = {path.name for path in firmware_dir.glob("*.bin")}
+        filenames.update(path.name for path in staging.iterdir())
+        entries = [firmware_data(name) for name in sorted(filenames)]
+        selected = select_firmware(entries, releases)
+        firmware_dir.mkdir(exist_ok=True)
+        for path in staging.iterdir():
+            path.replace(firmware_dir / path.name)
+        return selected
+
+
+def main(download_missing=False):
     print("+++ Preparing Webflasher +++")
-    entries = [firmware_data(path.name) for path in sorted((ROOT / "firmware").glob("*.bin"))]
+    firmware_dir = ROOT / "firmware"
     releases = latest_releases()
-    selected = select_firmware(entries, releases)
+    if download_missing:
+        selected = download_missing_firmware(firmware_dir, releases)
+    else:
+        entries = [firmware_data(path.name) for path in sorted(firmware_dir.glob("*.bin"))]
+        selected = select_firmware(entries, releases)
     installable = [entry for entry in selected
                    if entry["chipFamily"] != "ESP32-C3" or entry["full-upgrade"]]
     manifest_dir = ROOT / "manifest"
@@ -131,4 +169,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--download-missing", action="store_true",
+                        help="Retrieve missing firmware from official GitHub releases")
+    main(download_missing=parser.parse_args().download_missing)

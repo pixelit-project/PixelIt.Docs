@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -89,6 +90,40 @@ class WebflasherTests(unittest.TestCase):
                     with self.assertRaises((OSError, ValueError)):
                         webflasher.main()
                 self.assertEqual(snapshot(), before)
+
+    def test_ci_restores_missing_rc_assets_after_complete_download(self):
+        stable = release("3.1.0")
+        rc = release("3.2.0-rc.0", prerelease=True)
+        image = b"\xe9firmware"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            firmware_dir = root / "firmware"
+            firmware_dir.mkdir()
+            for asset in stable["assets"]:
+                (firmware_dir / asset["name"]).write_bytes(image)
+            for asset in rc["assets"]:
+                asset["size"] = len(image)
+            with patch.object(webflasher, "ROOT", root), patch.object(
+                webflasher, "latest_releases", return_value=(stable, rc),
+            ), patch.object(webflasher, "urlopen") as download:
+                download.side_effect = [io.BytesIO(image), io.BytesIO(image[:-1])]
+                with self.assertRaisesRegex(ValueError, "Unexpected download size"):
+                    webflasher.main(download_missing=True)
+                self.assertEqual({path.name for path in firmware_dir.iterdir()},
+                                 {asset["name"] for asset in stable["assets"]})
+                self.assertFalse((root / "meta.json").exists())
+
+                download.reset_mock()
+                download.side_effect = [io.BytesIO(image) for asset in rc["assets"]]
+                webflasher.main(download_missing=True)
+                self.assertEqual([call.args[0] for call in download.call_args_list], [
+                    "https://github.com/pixelit-project/PixelIt/releases/download/3.2.0-rc.0/" + asset["name"]
+                    for asset in rc["assets"]
+                ])
+            for asset in rc["assets"]:
+                self.assertEqual((firmware_dir / asset["name"]).read_bytes(), image)
+            entries = json.loads((root / "meta.json").read_text())
+            self.assertEqual({entry["version"] for entry in entries}, {"3.1.0", "3.2.0-rc.0"})
 
     def test_c3_release_keeps_ota_asset_and_flashes_only_full_image(self):
         stable = release("v2.6.0")
