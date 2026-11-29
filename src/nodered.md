@@ -274,6 +274,45 @@ Screen Init sets the screen name and display duration in seconds.
 - **Screen Name**: Not relevant for alerts, but important for screens as this name is used in the playlist.
 - **Duration**: The duration of the alert/screen in seconds, this value can also be passed dynamically by passing the message property in double braces. Set `msg.duration` and access it with <span v-pre>`{{duration}}`</span>.
 
+### Text color effects (unreleased)
+
+In the development version of the Text node, set **Color effect** to
+**Gradient** or **Rainbow**. Select an end color for a gradient. Choose one
+of eight directions or leave **By character** selected for static
+per-character colors. Set **Cycle** to 250–60000 milliseconds for motion.
+Without a direction, moving colors travel left to right.
+
+Set **Character colors** to a JSON array such as
+`["#FFFFFF", null, "#FFD000"]` to override individual characters, including
+spaces, up to 64 positions. Use `null` to keep the effect on a character.
+End color, cycle and character colors accept message references. These
+options require matching firmware. See the [text color API fields](api.html#gradients-rainbow-and-character-colors).
+
+### Bar
+
+The Bar node is available in the development version of
+`node-red-contrib-pixelit`. Color effects require a development build of
+PixelIt firmware that supports [bar color effects](api.html#bar-color-effects-unreleased).
+Stable firmware 3.1.0 supports solid-color bars.
+
+Connect **Screen Init → Bar → Alert Screen → Core** to show a bar immediately,
+or use **Screen Data Update** in place of **Alert Screen** to save it. Chain
+multiple Bar nodes to add up to 32 lines to the screen. Import **PixelIt bar
+effects** from the package examples to try a moving gradient and a rainbow
+together.
+
+Set the start and end coordinates, base color and **Color effect** in the node
+editor. For Gradient, set the end color. A gradient or rainbow can follow the
+line from start to end or use one of eight directions. Set **Cycle** to
+250–60000 milliseconds for motion, or leave it blank for static colors.
+**LED colors** accepts a JSON array such as `[null, "#FFFFFF"]`. This keeps the
+effect on the first LED and makes the second white. Overrides count from the
+start of the line, up to 64 entries. Coordinates, colors, cycle and LED colors
+also accept Node-RED message references. Bars are hidden during scrolling text.
+
+The node appends to `msg.bars`. A Function node can also supply `msg.bar` or
+`msg.bars` in firmware format before passing the screen to Core.
+
 ### Switch Animation
 
 ![](/switch_animation_node.png)
