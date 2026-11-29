@@ -663,6 +663,42 @@ Here you can pass an array of bars to draw several on one screen.
 | `color` | `JSON` | `{"r":255, "g":255, "b":255}` | RGB color (or `hexColor`) |
 | `hexColor` | `String` | `#FFFFFF` | Alternative to `color` |
 
+#### Bar color effects (unreleased)
+
+This feature requires a development build of PixelIt with bar color effects.
+Stable firmware 3.1.0 supports solid-color bars.
+
+Use these optional fields in `bar` or in each entry of `bars`. The options work
+with HTTP, MQTT and WebSocket screen commands.
+
+| Parameter | Values | Description |
+| :--- | :--- | :--- |
+| `gradientEnd` | `#RRGGBB` | Blends the base color into this end color. |
+| `rainbow` | `true` or `false` | A rainbow takes precedence over the two-color gradient. |
+| `gradientDirection` | One of the [eight gradient directions](#gradients-rainbow-and-character-colors) | Projects the effect onto the line. Leave it unset to follow the line from start to end. |
+| `gradientCycleMs` | Whole number from 250 to 60000 | Moves the gradient or rainbow over one cycle in milliseconds. Leave it unset for static colors. |
+| `pixelColors` | Up to 64 hex colors or `null` entries | Overrides individual LEDs, counting from the start of the line, including clipped positions. Use `null` to inherit the effect. Overrides stay fixed during a color cycle. |
+
+```json
+{
+  "bar": {
+    "position": {"x": 0, "y": 7, "x2": 31, "y2": 7},
+    "hexColor": "#00AAFF",
+    "gradientEnd": "#FF0088",
+    "gradientDirection": "leftToRight",
+    "gradientCycleMs": 2400,
+    "pixelColors": [null, "#FFFFFF"]
+  }
+}
+```
+
+The first 32 bars with a valid color cycle animate. Additional bars render
+their effects statically. Bars are hidden during scrolling text frames.
+
+In the matching WebUI build, open **JSON Designer > Lines** and expand the color
+effects for the line you want to edit. For Home Assistant, see
+[Bar color effects](homeassistant.html#bar-color-effects-unreleased).
+
 ### Set GPIO
 
 `gpio` is the GPIO number, not a D1 mini D-label. Select a free output-capable pin that is not used by the matrix, sensors or flash. Up to four GPIO reset timers can be active. Without `duration`, the output remains at the requested level.

@@ -179,6 +179,46 @@ Saved screens and playlists survive a Home Assistant restart. Rotation pauses wh
 
 MQTT can remain enabled, but its discovered entities are separate. Avoid running playlists from Home Assistant and Node-RED on the same display simultaneously.
 
+### Bar color effects (unreleased)
+
+Bar effects require development builds of both PixelIt firmware and the custom
+Home Assistant integration. In **Developer tools > Actions**, open **Bar
+effects** and enter a YAML list in **Bars (YAML)**. Each bar can have a solid
+color, a gradient or a rainbow, an optional color cycle and individual LED
+colors.
+
+Use `pixelit.show_message` for text with bars that should stay on the display
+until the next command. It stops the active HA playlist. Use `pixelit.show_alert`
+for a temporary display with `duration` in seconds (default 10). HA then resumes
+its playlist or restores its last managed content. Use `pixelit.set_screen` to
+save bars in a named screen. Alerts and saved screens can contain bars alone.
+When combining bars with text, set `scroll: "off"` to keep the bars visible.
+
+```yaml
+action: pixelit.show_alert
+target:
+  entity_id: light.your_pixelit_display
+data:
+  duration: 10
+  bars:
+    - position: {x: 0, y: 7, x2: 31, y2: 7}
+      color: "#00AAFF"
+      gradient_end: "#FF0088"
+      gradient_direction: left_to_right
+      gradient_cycle_ms: 2400
+      pixel_colors: [null, "#FFFFFF"]
+```
+
+Set `rainbow: true` to use rainbow colors. Leave `gradient_direction` unset
+to color from the start to the end of the line, or choose one of the same
+eight directions as for text. Leave `gradient_cycle_ms` unset for static
+colors, or enter a whole number from 250 to 60000. `pixel_colors` supports up
+to 64 positions per bar, with `null` keeping the regular color at that position.
+A screen can contain up to 32 bars, subject to the display's payload budget.
+
+**Advanced > Screen** also accepts a firmware-format `bar` object or `bars` array.
+See the [bar API fields](api.html#bar-color-effects-unreleased).
+
 ### Upgrading from PixelIt Liveview
 
 The previous `pixelit_liveview` integration requires a manual migration to the `pixelit` domain. Note your host, dimensions and entity IDs before removing the old entry and component. Install the new integration, restart Home Assistant, add PixelIt again and reassign entities in cards and automations. Update message actions to `pixelit.show_message`. Follow the [upstream migration instructions](https://github.com/pixelit-project/ha-pixelit#upgrading-from-pixelit-liveview), including dashboard resource changes.
