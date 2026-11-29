@@ -238,7 +238,7 @@
           const option = document.createElement('option');
           option.value = `./manifest/${x.manifest}`;
           option.dataset.beta = String(x.beta);
-          option.text = `${x.version.replace('v', '')} (${x.chipFamily}) ${x.enviroment} ${x.chipFamily == 'ESP32' ? `${x['full-upgrade'] ? '[ first install ]' : '[ update ]'}` : ''}`;
+          option.text = `${x.version.replace('v', '')} (${x.chipFamily}) ${x.enviroment} ${x.chipFamily.startsWith('ESP32') ? `${x['full-upgrade'] ? '[ first install ]' : '[ update ]'}` : ''}`;
           group.appendChild(option);
         });
       });

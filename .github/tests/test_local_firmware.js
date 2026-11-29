@@ -8,6 +8,7 @@ const image = name => ({ name, size: 1024 });
 for (const [name, chip] of [
   ['firmware_v2.6.0_ESP32_ulanzi.full-upgrade.bin', 'ESP32'],
   ['custom.full-upgrade.bin', 'ESP32'],
+  ['firmware_v3.2.0-beta.1_ESP32C3_generic.full-upgrade.bin', 'ESP32-C3'],
   ['firmware_v2.6.0_ESP8266_d1_mini.bin', 'ESP8266'],
   ['custom.bin', 'ESP8266'],
 ]) {
@@ -16,6 +17,7 @@ for (const [name, chip] of [
   assert.equal(manifest.new_install_prompt_erase, true);
 }
 for (const file of [image('firmware_v2.6.0_ESP32_ulanzi.bin'), image('image.txt'),
+  image('firmware_v3.2.0-beta.1_ESP32C3_generic.bin'),
   image('firmware_ESP8266_test.full-upgrade.bin'), { name: 'empty.bin', size: 0 }]) {
   assert.throws(() => localFirmwareManifest(file, 'blob:local-file'));
 }

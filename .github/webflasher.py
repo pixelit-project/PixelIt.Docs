@@ -10,7 +10,7 @@ ROOT = Path("src/.vuepress/public/pixelit_flasher")
 API = "https://api.github.com/repos/pixelit-project/PixelIt/releases"
 PATTERN = re.compile(
     r"firmware_(?P<version>v?\d+\.\d+\.\d+(?:-[^_]+)?)_"
-    r"(?P<chip>ESP32|ESP8266)_(?P<board>[^.]+)"
+    r"(?P<chip>ESP32C3|ESP32|ESP8266)_(?P<board>[^.]+)"
     r"(?P<full>\.full-upgrade)?\.bin"
 )
 
@@ -53,11 +53,12 @@ def firmware_data(filename):
     if not match:
         raise ValueError(f"Unsupported firmware filename: {filename}")
     version = match["version"]
+    chip = match["chip"]
     return {
         "version": version,
         "beta": "-beta" in version,
         "testing": "-testing" in version,
-        "chipFamily": match["chip"],
+        "chipFamily": "ESP32-C3" if chip == "ESP32C3" else chip,
         "enviroment": match["board"],
         "full-upgrade": bool(match["full"]),
         "manifest": f"manifest_{filename[len('firmware_'):-len('.bin')]}.json",
@@ -91,10 +92,12 @@ def main():
     entries = [firmware_data(path.name) for path in sorted((ROOT / "firmware").glob("*.bin"))]
     releases = latest_releases()
     selected = select_firmware(entries, releases)
+    installable = [entry for entry in selected
+                   if entry["chipFamily"] != "ESP32-C3" or entry["full-upgrade"]]
     manifest_dir = ROOT / "manifest"
     manifest_dir.mkdir(exist_ok=True)
     # Validate release selection before writing or removing any assets.
-    for entry in selected:
+    for entry in installable:
         manifest = {
             "name": "PixelIt", "version": entry["version"],
             "home_assistant_domain": "PixelIt",
@@ -108,9 +111,9 @@ def main():
         # Avoid rewriting equivalent historical JSON just for formatting.
         if not target.exists() or json.loads(target.read_text()) != manifest:
             target.write_text(content)
-    (ROOT / "meta.json").write_text(json.dumps(selected, indent=2) + "\n")
+    (ROOT / "meta.json").write_text(json.dumps(installable, indent=2) + "\n")
     keep_firmware = {entry["firmware"] for entry in selected}
-    keep_manifests = {entry["manifest"] for entry in selected}
+    keep_manifests = {entry["manifest"] for entry in installable}
     for path in sorted((ROOT / "firmware").glob("*.bin")):
         if path.name not in keep_firmware:
             path.unlink()
@@ -120,7 +123,7 @@ def main():
             path.unlink()
             print(f"Removed manifest: {path.name}")
     print("Selected releases:", ", ".join(r["tag_name"] for r in releases if r))
-    print(f"+++ Prepared {len(selected)} installation options +++")
+    print(f"+++ Prepared {len(installable)} installation options +++")
 
 
 if __name__ == "__main__":

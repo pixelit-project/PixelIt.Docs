@@ -16,7 +16,7 @@ function localFirmwareManifest(file, firmwareURL) {
     new_install_prompt_erase: true,
     builds: [{
       // ESP Web Tools rejects a connected chip without a matching build.
-      chipFamily: fullUpgrade ? 'ESP32' : 'ESP8266',
+      chipFamily: fullUpgrade ? (/ESP32C3/i.test(file.name) ? 'ESP32-C3' : 'ESP32') : 'ESP8266',
       parts: [{ path: firmwareURL, offset: 0 }],
     }],
   };

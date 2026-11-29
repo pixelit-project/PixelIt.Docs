@@ -87,6 +87,32 @@ class WebflasherTests(unittest.TestCase):
                         webflasher.main()
                 self.assertEqual(snapshot(), before)
 
+    def test_c3_release_keeps_ota_asset_and_flashes_only_full_image(self):
+        stable = release("v2.6.0")
+        beta = release("v2.7.0-beta", prerelease=True)
+        for asset in beta["assets"]:
+            asset["name"] = asset["name"].replace("ESP32_ulanzi", "ESP32C3_generic")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "firmware").mkdir()
+            for asset in stable["assets"] + beta["assets"]:
+                (root / "firmware" / asset["name"]).touch()
+            with patch.object(webflasher, "ROOT", root), patch.object(
+                webflasher, "latest_releases", return_value=(stable, beta),
+            ):
+                webflasher.main()
+            entries = json.loads((root / "meta.json").read_text())
+            entry, = [item for item in entries if item["beta"]]
+            self.assertEqual(entry["chipFamily"], "ESP32-C3")
+            self.assertTrue(entry["full-upgrade"])
+            self.assertEqual(json.loads((root / "manifest" / entry["manifest"]).read_text())["builds"], [{
+                "chipFamily": "ESP32-C3",
+                "parts": [{"path": entry["path"], "offset": 0}],
+            }])
+            for asset in beta["assets"]:
+                self.assertTrue((root / "firmware" / asset["name"]).exists())
+
+
     def test_missing_assets_fail_instead_of_offering_older_release(self):
         with self.assertRaises(ValueError):
             webflasher.select_firmware([], (release("v2.6.0"), None))
