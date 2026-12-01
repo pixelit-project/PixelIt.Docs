@@ -6,7 +6,7 @@ sidebarDepth: 2
 
 The [PixelIt extension](https://flows.nodered.org/node/node-red-contrib-pixelit) creates screens and manages playlists in [Node-RED](https://nodered.org/). The playlist runs in Node-RED, which must remain running to rotate screens.
 
-These instructions describe `node-red-contrib-pixelit` 0.5.3 with PixelIt firmware 3.0.0. The package requires Node.js 22 or newer and Node-RED 2 or newer; also meet the requirements of your installed Node-RED version. The documentation site's own Node.js version is independent of this runtime requirement.
+These instructions describe `node-red-contrib-pixelit` 1.0.1 with PixelIt firmware 3.2.0. The package requires Node.js 22 or newer and Node-RED 2 or newer; also meet the requirements of your installed Node-RED version. The documentation site's own Node.js version is independent of this runtime requirement.
 
 Install the package through **Manage palette → Install**, then restart Node-RED. Command-line installation in your Node-RED user directory is also supported; see [Adding nodes](https://nodered.org/docs/user-guide/runtime/adding-nodes).
 
@@ -16,7 +16,7 @@ Start with the [Node-RED getting started guide](https://nodered.org/docs/getting
 
 ## Beginner Flow
 
-Import the following flow, open **Set your PixelIt IP**, enter the device IP in Core, and deploy. Click **Display text** to send a five-second text alert. The flow uses only this package and built-in nodes. A Function node converts the Text node's font flag to a JSON boolean; package 0.5.3 otherwise forwards `bigFont` as a string. Without a device IP or MQTT connection, it only shows the generated message in Debug.
+Import the following flow, open **Set your PixelIt IP**, enter the device IP in Core, and deploy. Click **Display text** to send a five-second text alert. The flow uses only this package and built-in nodes. A Function node converts the Text node's font flag to a JSON boolean; package 1.0.1 otherwise forwards `bigFont` as a string. Without a device IP or MQTT connection, it only shows the generated message in Debug.
 
 For MQTT, connect Core's output to an **MQTT Out** node configured to use `msg.topic`. Match Core's Master-Topic to the device's prefix, for example `pixelit`. Leave the IP empty for MQTT-only operation; setting an IP as well sends commands over both transports.
 
@@ -248,7 +248,7 @@ Use an Inject node to send the array as `msg.payload`. Start playback after all 
 
 ### Matrix Config
 
-The node is still included in package 0.5.3. Prefer the [Webinterface](webinterface.html#options) or the [configuration API](api.html#matrix-config) for complete configuration: this node only sends a legacy subset of settings, and its `matrixtBrightness` field does not match the firmware's `matrixBrightness` field.
+The node is still included in package 1.0.1. Prefer the [Webinterface](webinterface.html#options) or the [configuration API](api.html#matrix-config) for complete configuration: this node only sends a legacy subset of settings, and its `matrixtBrightness` field does not match the firmware's `matrixBrightness` field.
 
 When maintaining an existing flow, open the node, save with **Done**, and deploy to migrate its MQTT password into Node-RED credentials. Outgoing configuration messages still contain the password; keep those messages out of Debug output and flow exports.
 
@@ -289,14 +289,12 @@ Set **Character colors** to a JSON array such as
 `["#FFFFFF", null, "#FFD000"]` to override individual characters, including
 spaces, up to 64 positions. Use `null` to keep the effect on a character.
 End color, cycle and character colors accept message references. These
-options require matching firmware. See the [text color API fields](api.html#gradients-rainbow-and-character-colors).
+options are supported by PixelIt 3.2.0. See the [text color API fields](api.html#gradients-rainbow-and-character-colors).
 
 ### Bar
 
 The Bar node is available in [node-red-contrib-pixelit 1.0.1](https://www.npmjs.com/package/node-red-contrib-pixelit/v/1.0.1).
-Use the [PixelIt 3.2.0-rc.1 release candidate](https://github.com/pixelit-project/PixelIt/releases/tag/3.2.0-rc.1)
-for [bar color effects](api.html#bar-color-effects). Stable firmware 3.1.0
-supports solid-color bars.
+PixelIt 3.2.0 supports [bar color effects](api.html#bar-color-effects).
 
 Connect **Screen Init → Bar → Alert Screen → Core** to show a bar immediately,
 or use **Screen Data Update** in place of **Alert Screen** to save it. Chain
@@ -331,7 +329,7 @@ Switch Animation is the node to set a transition animation.
 
 - **Name**: This value can be chosen as you like.
 - **Animation active**: Enables or disables the transition animation.
-- **Animation style**: Select a transition supported by your installed node package and firmware; see [Switch Animation](api.html#switch-animation) for the 3.0.0 effects. If an older node editor does not list an effect, update the package or set `msg.switchAnimation = {aktiv: true, animation: "verticalSlide"}` in a Function node before Core.
+- **Animation style**: Select a transition supported by your installed node package and firmware; see [Switch Animation](api.html#switch-animation) for the available effects. If an older node editor does not list an effect, update the package or set `msg.switchAnimation = {aktiv: true, animation: "verticalSlide"}` in a Function node before Core.
 
 ### Text
 
@@ -351,7 +349,7 @@ The firmware font supports these special characters:
 
 - **Name**: This value can be chosen as you like.
 - **Text**: The text that should be displayed on the screen. You can also pass the text dynamically by passing the message property in double braces. Set `msg.payload` and access it with <span v-pre>`{{payload}}`</span>.
-- **Big Font**: Select the text font. In package 0.5.3, normalize `msg.text.bigFont` to boolean `false` or `true` in a Function node after Text, as shown in the beginner flow; send JSON booleans rather than strings.
+- **Big Font**: Select the text font. In package 1.0.1, normalize `msg.text.bigFont` to boolean `false` or `true` in a Function node after Text, as shown in the beginner flow; send JSON booleans rather than strings.
 - **Scrolling**: If the text should be scrolled. If you select `Auto`, the text will be scrolled if it is longer than the screen width.
 - **Scrolling Delay**: The delay between the scrolling steps in milliseconds.
 - **Center Text**: Center text in the available space to the right of Position X.
@@ -380,7 +378,7 @@ Set a bitmap's pixel data or gallery ID, dimensions and position. Core resolves 
 
 ![](/bitmap_animation_node.png)
 
-Build a bitmap animation. PixelIt 3.0.0 supports 8×8 and full-display 32×8 animation frames. Stay within the connected device's frame, pixel and transport budgets; see [Bitmap Animation](api.html#bitmap-animation). ESP8266 supports up to 28 frames at 8×8 or 7 at 32×8; ESP32 supports 160 or 40 respectively.
+Build a bitmap animation. PixelIt 3.2.0 supports 8×8 and full-display 32×8 animation frames. Stay within the connected device's frame, pixel and transport budgets; see [Bitmap Animation](api.html#bitmap-animation). ESP8266 supports up to 28 frames at 8×8 or 7 at 32×8; ESP32 and ESP32-C3 support 160 or 40 respectively.
 
 #### Configuration
 

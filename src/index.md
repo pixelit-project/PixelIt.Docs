@@ -1,6 +1,6 @@
 # Introduction
 
-This documentation targets the [PixelIt 3.0.0 release](https://github.com/pixelit-project/PixelIt/releases/tag/3.0.0).
+This documentation targets the [PixelIt 3.2.0 (2026-12-01)](https://github.com/pixelit-project/PixelIt/tree/3.2.0).
 
 ![](/pixelit_pic.jpeg)
 
@@ -11,6 +11,8 @@ This documentation targets the [PixelIt 3.0.0 release](https://github.com/pixeli
 - [Node-RED Node](nodered.html#node-red)
 - [Pixel Creator](tools.html#pixel-creator)
 - [Pixel Gallery](tools.html#pixel-gallery)
+- [JSON Designer](tools.html#json-designer)
+- [Flow Gallery (beta)](tools.html#flow-gallery-beta)
 - [ioBroker Adapter](iobroker.html)
 - Expandable
 - Customizable
@@ -30,6 +32,7 @@ Install PixelIt on a supported prebuilt clock or build a DIY display. Optional s
 ### DIY Hardware
 
 - MCU
+  - [ESP32-C3 (generic)](hardware.html#esp32-c3)
   - [Generic ESP32 and D1 mini32](hardware.html#microcontrollers)
   - [Wemos D1 mini](hardware.html#microcontrollers)
   - [NodeMCU v2](hardware.html#microcontrollers)

@@ -27,7 +27,7 @@ Use a USB cable that supports data, try another USB port, and check whether the 
 
 ### I can't find the PixelIt nodes in Node-RED or there are some missing
 
-Install [`node-red-contrib-pixelit`](https://flows.nodered.org/node/node-red-contrib-pixelit) through **Manage palette → Install**, then restart Node-RED. Version 0.5.3 requires Node.js 22 or newer. Command-line installation is also supported from the Node-RED user directory; see the [official instructions](https://nodered.org/docs/user-guide/runtime/adding-nodes).
+Install [`node-red-contrib-pixelit`](https://flows.nodered.org/node/node-red-contrib-pixelit) through **Manage palette → Install**, then restart Node-RED. Version 1.0.1 requires Node.js 22 or newer. Command-line installation is also supported from the Node-RED user directory; see the [official instructions](https://nodered.org/docs/user-guide/runtime/adding-nodes).
 
 <a id="nothing-working-i-cant-see-anything-on-my-pixelit"></a>
 
@@ -44,7 +44,7 @@ Find the device IP in your router's DHCP client list and open it directly. Check
 
 ## Logs and diagnostics
 
-Dashboard logs and the serial monitor show events as `[timestamp] component: message`. The WebSocket form is `{"log":{"timeStamp":"2026-11-13T12:00:00","function":"MQTTreconnect","message":"MQTT connected!"}}`. This is an illustrative example, not a new device measurement. Timestamps use the device clock; check NTP/time configuration if they are wrong. `function` names the reporting component, not a separate API command.
+Dashboard logs and the serial monitor show events as `[timestamp] component: message`. The WebSocket form is `{"log":{"timeStamp":"2026-12-01T12:00:00","function":"MQTTreconnect","message":"MQTT connected!"}}`. This is an illustrative example, not a new device measurement. Timestamps use the device clock; check NTP/time configuration if they are wrong. `function` names the reporting component, not a separate API command.
 
 ### Normal connection and command messages
 
@@ -53,9 +53,13 @@ Dashboard logs and the serial monitor show events as `[timestamp] component: mes
 | `MQTTreconnect: MQTT connecting to broker...` followed by `MQTT connected!` | Normal MQTT connection. Repeated failures require checking WiFi, broker address, port and credentials. |
 | `WebSocketEvent: [0] Connected from ... url: ...` / `[0] Disconnected!` | A browser or integration connected/disconnected. The number is a client slot, not a device ID. Occasional reconnects are normal; repeated reconnects require checking reachability of port 81, network stability and competing viewers. |
 | `HandleScreen: Incoming JSON length: ...` | Serialized length of the parsed HTTP screen object, in bytes. It is not the original HTTP body size. |
-| `SetConfig: Incoming JSON length: ...` | Serialized length of the parsed configuration object. A save/restart can disconnect the WebUI. |
+| `SetConfig: Incoming JSON length: ...` | Serialized length of the parsed configuration object, in bytes. A save/restart can disconnect the WebUI. |
+| `SetConfig: Invalid pin for SDAPin; preserved previous value` | The pin value is unavailable on the selected board. Use a valid value from its WebUI pin selector. |
 | `MQTT_callback: Incoming JSON (Topic: pixelit/PixelIt/setScreen, Cmd: setScreen, Bytes: A/B)` | `Topic` is the received MQTT topic; `Cmd` is the extracted command. `A` is the byte length passed to the application callback; `B` is the parsed object's compact serialized byte length. |
 | `WebSocketEvent: Incoming JSON (Length: A/B)` | Received application length versus parsed serialized length, in bytes. This is not an animation frame counter. |
+| `CheckUpdate: New FW available 3.2.0 -> …` / `No new FW available …` | Compares the installed and available version. For `Error. HTTP Code: …`, check WiFi and access to the firmware update service. |
+| `Bitmap: Invalid dimensions or pixel count` | Check that the bitmap fits the display and has exactly width × height RGB565 values. |
+| `Bitmap: Insufficient snapshot memory` | The device could not allocate memory to retain the bitmap. Close extra viewers and retry with a simpler screen. Check the log and display even when the command returned `OK`. |
 | `SleepScreen: Sleeping...` / `Waking up...` | Display state changed; the network device remains active. |
 | `Buttons: ... is now true/false` | Debounced physical button state. Gesture events are separate MQTT events. |
 
@@ -104,7 +108,7 @@ The same endpoint exposes `network` on ESP32. `wifiDisconnects` and `wifiGotIP` 
 
 If only Liveview stutters, compare the physical display and frame diagnostics. Hidden pages intentionally stop previews, and slow clients can skip preview images. Close extra viewers and reconnect. If the physical animation also stalls, record `animationMaxFrameGap`, the slowest task, MQTT timing and ESP8266 heap/block values during a representative workload. Include the board, firmware version, minimal payload and diagnostic snapshot in a bug report; redact credentials and private addresses.
 
-Source: the 3.0.0 candidate at [firmware commit d2d7f2f](https://github.com/pixelit-project/PixelIt/tree/d2d7f2fecf9987fddebb61bb978dc6b153a1178b), especially `src/Logging.cpp`, `src/Api.cpp`, `src/TransportReceive.cpp`, `src/HttpScreenUpload.cpp` and `src/NetworkDiagnostics.cpp`.
+Source: the [3.2.0 firmware tag](https://github.com/pixelit-project/PixelIt/tree/3.2.0), especially `src/Logging.cpp`, `src/Api.cpp`, `src/TransportReceive.cpp`, `src/HttpScreenUpload.cpp` and `src/NetworkDiagnostics.cpp`, `src/Display.cpp`, `src/ScreenContent.cpp` and `src/Runtime.cpp`.
 
 ## Support
 

@@ -11,13 +11,13 @@ PixelIt provides firmware for the Ulanzi TC001. Select the `ESP32_ulanzi` build 
 
 | **Quantity** | **Name** | **Link** | **Notice** |
 | ------------ | ------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Ulanzi TC001 Pixel Clock | [Official store](https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882?aff=1181) | ESP32, 32×8 LED matrix, three buttons, built-in battery and light sensor. PixelIt 3.0.0 does not implement the built-in buzzer. |
+| 1 | Ulanzi TC001 Pixel Clock | [Official store](https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882?aff=1181) | ESP32, 32×8 LED matrix, three buttons, built-in battery and light sensor. PixelIt 3.2.0 does not implement the built-in buzzer. |
 
 ## DIY components list
 
 To build a PixelIt, you need basic soldering skills and these components:
 
-- A supported ESP8266 or classic ESP32 board
+- A supported ESP8266, ESP32 or ESP32-C3 board
 - A 32×8 WS2812B matrix, or four compatible 8×8 tiles
 - A 1000 µF capacitor rated for at least 6.3 V
 - A regulated 5 V supply sized for your matrix and brightness
@@ -43,7 +43,7 @@ Connect the capacitor across the matrix power input, observing its polarity. It 
 
 ### Microcontrollers
 
-The stable release includes builds for ESP8266 generic, D1 mini and NodeMCU v2 boards, plus classic ESP32 generic, D1 mini32 and Ulanzi TC001 boards. Choose the matching [firmware asset](firmware.html). ESP32-C3, ESP32-S2 and ESP32-S3 are not interchangeable with these classic ESP32 builds.
+PixelIt 3.2.0 includes builds for ESP8266 generic, D1 mini and NodeMCU v2 boards, plus classic ESP32 generic, D1 mini32 and Ulanzi TC001 boards, plus a dedicated [ESP32-C3 build](#esp32-c3). Choose the matching [firmware asset](firmware.html). ESP32-S2 and ESP32-S3 require their own builds.
 
 | **Quantity** | **Name** | **Link** | **Notice** |
 | ------------ | -------------------------- | ----------------------------------------------------------------------------------------- | ----------- |
@@ -65,15 +65,30 @@ Matrix and analog light-sensor pins are fixed by the selected firmware build:
 
 | Build | Matrix DIN | Analog light sensor |
 | :---- | :--------- | :------------------ |
-| ESP8266 builds | D2 / GPIO4 | A0 |
+| ESP8266 generic and D1 mini | D2 / GPIO4 | A0 |
+| NodeMCU v2 | D4 / GPIO2 | A0 |
 | Generic ESP32 and D1 mini32 | GPIO27 | GPIO34 |
 | Ulanzi TC001 | GPIO32 | A7 (board-defined) |
+| ESP32-C3 generic | GPIO4 | GPIO0 |
 
-The DIY tables below apply to ESP8266 D1 mini and generic classic ESP32 boards, not the internal Ulanzi wiring.
+The DIY tables below use ESP8266 D1 mini and generic classic ESP32 pin assignments. Use the build-specific matrix pin above for other boards.
 
 Set digital peripheral pins in the WebUI to match your wiring: sensor and button pins are under **Sensors & Buttons**, and DFPlayer pins are under **Options → Sound**. Saving through the WebUI restarts the device to initialize peripherals with the new configuration. Use GPIOs exposed by your board and supported by the firmware's pin selector. On classic ESP32, GPIO20 and GPIO24 are not usable choices for these builds.
 
 Refer to the [D1 mini board documentation](https://www.wemos.cc/en/latest/d1/d1_mini.html) and [Espressif ESP32 GPIO documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html). ESP8266 D-labels are board labels, not GPIO numbers: for example, D2 is GPIO4. GPIO signals use 3.3 V logic.
+
+### ESP32-C3
+
+Use the `ESP32C3_generic` image for the ESP32-C3-DevKitM-1 board profile. Connect matrix DIN to GPIO4 and connect the controller and matrix grounds together.
+
+| Peripheral | Default GPIO |
+| :--- | :--- |
+| Analog light sensor | GPIO0 |
+| I²C SDA / SCL | GPIO8 / GPIO9 |
+| OneWire | GPIO1 |
+| DFPlayer controller RX / TX | GPIO6 / GPIO7 |
+
+Connect DFPlayer TX to GPIO6 and DFPlayer RX to GPIO7. Check your board pinout before connecting peripherals.
 
 ### Basic wiring
 
@@ -175,11 +190,11 @@ Exposes temperature, humidity, pressure and gas values via API and MQTT.
 
 ### Other supported sensors
 
-Firmware 3.0.0 also contains support for BMP280 (temperature and pressure), SHT31 (temperature and humidity), BH1750 and MAX44009 (light). It selects one environmental sensor and one light-sensor source during startup, rather than reporting every connected sensor independently.
+Firmware 3.2.0 also contains support for BMP280 (temperature and pressure), SHT31 (temperature and humidity), BH1750 and MAX44009 (light). It selects one environmental sensor and one light-sensor source during startup, rather than reporting every connected sensor independently.
 
 The light-sensor probe tries BH1750 at `0x23`, then MAX44009, then the analog LDR. The environmental probe tries SHT31 at `0x44`, then BME280 at `0x76`, BMP280 at `0x76`, BME680, then DHT22. Use sensor modules compatible with the board's 3.3 V signals and check their address configuration. Restart after wiring or configuration changes.
 
-The SHT31 driver uses its default `Wire` bus rather than the explicitly configured I²C bus in 3.0.0. Verify the default bus pins on your board and avoid conflicts with the matrix; changing `SDAPin` and `SCLPin` alone does not reconfigure that driver.
+The SHT31 driver uses its default `Wire` bus rather than the explicitly configured I²C bus in 3.2.0. Verify the default bus pins on your board and avoid conflicts with the matrix; changing `SDAPin` and `SCLPin` alone does not reconfigure that driver.
 
 ### DFPlayer Mini
 

@@ -1,16 +1,16 @@
 # Webinterface
 
-Open the device IP address in your browser to access [Dashboard](#dashboard), [Options](#options), [Sensors & Buttons](#sensor-buttons), [Test Area](#test-area), [Statistics](#statistics), [Pixel Gallery](#pixel-gallery), Pixel Creator and [Update & Backup](#update). The WebUI communicates with the device over WebSocket port 81; both HTTP port 80 and WebSocket port 81 must be reachable.
+Open the device IP address in your browser to access [Dashboard](#dashboard), [Options](#options), [Sensors & Buttons](#sensor-buttons), [Test Area](#test-area), [Statistics](#statistics), [Pixel Gallery](#pixel-gallery), Pixel Creator, [JSON Designer](tools.html#json-designer), [Flow Gallery](tools.html#flow-gallery-beta) and [Update & Backup](#update). The WebUI communicates with the device over WebSocket port 81; both HTTP port 80 and WebSocket port 81 must be reachable.
 
 ## Demo
 
 Try the [hosted demo](https://pixelit-project.github.io/PixelIt/webui/). Device-changing actions are disabled in demo mode. Local editing tools can still be explored.
 
-Screenshots below show the earlier 2.6.0 layout and do not include every 3.0.0 control. They were captured from the [WebUI source available at the 2.6.0 release date](https://github.com/pixelit-project/PixelIt.WebUI/tree/e7140761cf5fabd45677aec7f7b1967f1c672520), using its built-in demo data. Displayed versions, pins and sensor values are sample data, not recommended settings or firmware defaults. The hosted demo can change independently of the stable firmware.
+Screenshots below show the earlier 2.6.0 layout and predate the 3.2.0 features described here. They were captured from the [WebUI source available at the 2.6.0 release date](https://github.com/pixelit-project/PixelIt.WebUI/tree/e7140761cf5fabd45677aec7f7b1967f1c672520), using its built-in demo data. Displayed versions, pins and sensor values are sample data, not recommended settings or firmware defaults. The hosted demo can change independently of the firmware.
 
 ## Dashboard
 
-System details can be collapsed. Dashboard logs can be filtered and paused; see [logs and diagnostics](troubleshooting.html#logs-and-diagnostics). Hidden WebUI tabs pause their Liveview preview; reopening the page resumes with the latest image. Slow previews can skip frames without implying that the physical LEDs skipped them.
+System details can be collapsed. Dashboard logs can be filtered and paused; see [logs and diagnostics](troubleshooting.html#logs-and-diagnostics). Hidden WebUI tabs pause their Liveview preview; reopening the page resumes with the latest image. Liveview can skip preview frames on a slow connection. If the device reconnects with a changed WebUI, follow the reload prompt to load the matching interface.
 
 ![Dashboard showing sample system and sensor data](/webinterface_2_6_dashboard.jpg)
 
@@ -70,7 +70,9 @@ Browse shared artwork or open Pixel Creator from the navigation. See [Tools](too
 
 ## Update
 
-For a manual update, download the firmware for your hardware. The WebUI provides hardware-specific release downloads, image compatibility warnings and a prompt to back up your configuration before uploading. Check these warnings before continuing. The update view shows upload progress and reports reconnect or error status.
+Open **Update & Backup** from the navigation or dashboard update notice. When a newer release has an application image for the detected board, **Update now** opens the confirmation dialog. Choose **Download backup** to save your configuration, then select **Start update**. Keep the page open while the browser downloads and uploads the firmware, then wait for the display to restart and reconnect. If the download fails, retry or use the manual upload.
+
+For a manual update, choose the matching application `.bin` under **Manual firmware update**, select **Upload firmware**, and review the image checks and backup prompt before starting.
 
 For the latest stable firmware, use [GitHub Releases / latest](https://github.com/pixelit-project/PixelIt/releases/latest). An ESP32 first-install image is for a full installation over USB; use the matching OTA image for updates through the WebUI. See [Firmware](firmware.html#flashing-web) for USB installation.
 

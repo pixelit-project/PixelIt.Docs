@@ -5,7 +5,7 @@ sidebarDepth: 2
 
 # API
 
-Use the HTTP REST API on port 80 or MQTT to control PixelIt. Both interfaces can be active at the same time. This page describes firmware 3.0.0.
+Use the HTTP REST API on port 80 or MQTT to control PixelIt. Both interfaces can be active at the same time. This page describes firmware 3.2.0.
 
 ::: tip
 If you use the [Node-RED](nodered.html) or [ioBroker](iobroker.html) integration, you don't need to use the API directly.
@@ -21,11 +21,11 @@ HTTP endpoints are listed below. Send screen and configuration payloads as JSON 
 
 The default MQTT prefix is `pixelit/` and can be changed in the WebUI. In the examples below, `<MasterTopic>` means the prefix without its trailing slash, so `<MasterTopic>/setScreen` becomes `pixelit/setScreen`. Do not add a second slash.
 
-Enable `mqttUseDeviceTopic` to also address a single device at `<MasterTopic>/<hostname>/setScreen`. Devices using the same master topic receive the same master-topic commands. Home Assistant discovery always enables device topics in 3.0.0, even if `mqttUseDeviceTopic` was disabled. Availability then uses `<MasterTopic>/<hostname>/state`; migrate automations using the master availability topic.
+Enable `mqttUseDeviceTopic` to also address a single device at `<MasterTopic>/<hostname>/setScreen`. Devices using the same master topic receive the same master-topic commands. Since 3.0.0, Home Assistant discovery always enables device topics, even if `mqttUseDeviceTopic` was disabled. Availability then uses `<MasterTopic>/<hostname>/state`; migrate automations using the master availability topic.
 
 Enable both MQTT and `mqttHAdiscoverable` to make the device discoverable via Home Assistant. See the [Home Assistant guide](homeassistant.html) for setup, available entities and automation examples.
 
-MQTT query topics (`getLuxsensor`, `getMatrixinfo`, `getConfig`) require a non-empty JSON object as their request payload in 3.0.0; empty payloads and `{}` are rejected by the shared parser. Responses are published on the corresponding sensor, matrix-info or config topic.
+MQTT query topics (`getLuxsensor`, `getMatrixinfo`, `getConfig`) require a non-empty JSON object as their request payload in 3.2.0; empty payloads and `{}` are rejected by the shared parser. Responses are published on the corresponding sensor, matrix-info or config topic.
 
 ### WebSocket
 
@@ -205,10 +205,6 @@ Use JSON booleans (`false` or `true`) for `text.bigFont`, without quotation mark
 
 #### Gradients, rainbow and character colors
 
-::: warning Available from firmware 3.2.0-beta.0
-These options require PixelIt firmware `3.2.0-beta.0` or later.
-:::
-
 Set these optional fields inside `text` in an HTTP `POST /api/screen` request or a
 `setScreen` command over MQTT or WebSocket.
 
@@ -244,10 +240,6 @@ directions. The diagonal values are `topLeftToBottomRight`,
 Colors move with the text when it scrolls.
 
 ##### Moving gradients and rainbows
-
-::: warning Available from firmware 3.2.0-beta.1
-The `gradientCycleMs` option requires PixelIt firmware `3.2.0-beta.1` or later.
-:::
 
 Set `gradientCycleMs` to a whole number from 250 to 60000 for one color cycle
 in milliseconds. Leave it out for static colors. Use `gradientDirection` to
@@ -363,7 +355,7 @@ With new screen content, `random` chooses among Fade, Colored Bar Wipe, Zigzag W
 
 ---
 
-An object such as `{"clock": {}}` activates the device clock. The legacy `show` field is ignored in 3.0.0. Omitted clock options retain their current settings. Send text or bitmap content to replace the clock display.
+An object such as `{"clock": {}}` activates the device clock. The legacy `show` field is ignored in 3.2.0. Omitted clock options retain their current settings. Send text or bitmap content to replace the clock display.
 
 ```json
 {
@@ -436,9 +428,7 @@ Provide one RGB565 integer per pixel, in row order (`width × height` values). T
 ---
 
 Use `bitmaps` to display multiple static bitmaps on one screen. Each bitmap needs `width × height` RGB565 values.
-::: warning Limitations
-When displaying multiple bitmaps, animated bitmaps, scrolling or text are not supported!
-:::
+Combine static bitmaps with text to keep the artwork visible while the text scrolls. For animated artwork, use a separate screen with `bitmapAnimation`.
 
 ```json
 {
@@ -542,11 +532,11 @@ Each frame contains exactly `width × height` RGB565 integers from 0 to 65535, i
 | Device | Maximum frames at 8×8 | Maximum frames at 32×8 | Total pixel budget |
 | :--- | ---: | ---: | ---: |
 | ESP8266 | 28 | 7 | 1,792 |
-| ESP32 | 160 | 40 | 10,240 |
+| ESP32 and ESP32-C3 | 160 | 40 | 10,240 |
 
-Both frame count and total pixels must fit. Invalid, empty or oversized animations are rejected rather than truncated. RGB565 value `2` is valid pixel data. See the complete [32×8 example](https://github.com/pixelit-project/PixelIt/blob/3.0.0/examples/animation-32x8.json).
+Both frame count and total pixels must fit. Invalid, empty or oversized animations are rejected rather than truncated. RGB565 value `2` is valid pixel data. See the complete [32×8 example](https://github.com/pixelit-project/PixelIt/blob/3.2.0/examples/animation-32x8.json).
 
-ESP8266 HTTP bodies and WebSocket commands are limited to 12,288 bytes; MQTT packets including topic and overhead must fit 11,264 bytes. ESP32 has a 65,535-byte wire limit for these transports. Metadata and available contiguous heap can limit uploads further. Send large transfers sequentially and avoid repeated uploads during playback. The WebUI uses device-advertised budgets and validates again before sending.
+ESP8266 HTTP bodies and WebSocket commands are limited to 12,288 bytes; MQTT packets including topic and overhead must fit 11,264 bytes. ESP32 and ESP32-C3 have a 65,535-byte wire limit for these transports. Metadata and available contiguous heap can limit uploads further. Send large transfers sequentially and avoid repeated uploads during playback. The WebUI uses device-advertised budgets and validates again before sending.
 
 The following example cycles through white, blue and red.
 
@@ -666,9 +656,6 @@ Here you can pass an array of bars to draw several on one screen.
 <a id="bar-color-effects-unreleased"></a>
 
 #### Bar color effects
-
-Bar color effects are available in the [PixelIt 3.2.0-rc.1 release candidate](https://github.com/pixelit-project/PixelIt/releases/tag/3.2.0-rc.1).
-Stable firmware 3.1.0 supports solid-color bars.
 
 Use these optional fields in `bar` or in each entry of `bars`. The options work
 with HTTP, MQTT and WebSocket screen commands.
@@ -837,7 +824,7 @@ The response has the following structure:
 
 The example below represents a DHT22 installation. Available readings depend on the detected hardware. Unsupported measurements are the string `"Not installed"`; BME680 read failures can return `"Error while reading"` instead of a number. Validate types before using values in calculations.
 
-Pressure is in hPa, BME680 gas resistance is in kΩ, humidity and battery level are percentages. Temperature uses the configured Celsius/Fahrenheit unit for DHT22, BME280, BMP280 and BME680. In firmware 3.0.0, the SHT31 path reports Celsius even when Fahrenheit is selected.
+Pressure is in hPa, BME680 gas resistance is in kΩ, humidity and battery level are percentages. Temperature uses the configured Celsius/Fahrenheit unit for DHT22, BME280, BMP280 and BME680. In firmware 3.2.0, the SHT31 path reports Celsius even when Fahrenheit is selected.
 
 ::: blue HTTP Endpoint [GET]
 /api/sensor
@@ -861,7 +848,7 @@ The response has the following structure:
 
 ### Legacy sensor aliases
 
-Firmware 3.0.0 retains `GET /api/dhtsensor` as an alias for `/api/sensor`. It also publishes the same sensor JSON on `<MasterTopic>/dhtsensor` and, when enabled, `<MasterTopic>/<hostname>/dhtsensor`. These aliases are for existing integrations; use `sensor` for new integrations. Despite the old name, their payload is not limited to DHT sensors.
+Firmware 3.2.0 retains `GET /api/dhtsensor` as an alias for `/api/sensor`. It also publishes the same sensor JSON on `<MasterTopic>/dhtsensor` and, when enabled, `<MasterTopic>/<hostname>/dhtsensor`. These aliases are for existing integrations; use `sensor` for new integrations. Despite the old name, their payload is not limited to DHT sensors.
 
 ## State
 
@@ -892,7 +879,7 @@ Example response from an ESP8266 (values vary by device):
 
 ```json
 {
-  "pixelitVersion": "3.0.0",
+  "pixelitVersion": "3.2.0",
   "note": "",
   "hostname": "PixelIt",
   "deviceID": "example-device",
@@ -976,10 +963,11 @@ Send a JSON object containing the fields you want to change. Omitted fields keep
 }
 ```
 
-Additional configuration fields available in 3.0.0:
+Additional configuration fields:
 
 | Fields | Purpose |
 | :----- | :------ |
+| `isESP32C3` | Read-only board identifier. True for the ESP32-C3 build. |
 | `temperatureUnit` | `0` for Celsius, `1` for Fahrenheit; see the SHT31 exception under [Sensor](#sensor) |
 | `clock24Hours`, `clockDayLightSaving`, `clockDateDayMonth`, `clockDayOfWeekFirstMonday` | Time format, automatic daylight saving, day/month ordering and first weekday |
 | `clockAutoFallbackActive`, `clockAutoFallbackTime`, `clockAutoFallbackAnimation` | Return to the clock after screen inactivity; timeout is in seconds |
@@ -1112,4 +1100,4 @@ These reset operations are available over HTTP POST; the firmware does not imple
 
 ## Sources
 
-This 3.0.0 release documentation was prepared against firmware commit [`d2d7f2f`](https://github.com/pixelit-project/PixelIt/tree/d2d7f2fecf9987fddebb61bb978dc6b153a1178b), including `src/Api.cpp`, `src/ScreenContent.cpp`, `src/ScreenTransition.cpp`, `src/Configuration.cpp`, `include/AnimationLimits.h`, `include/ScreenLimits.h` and `include/SensorPublishPolicy.h`. The [3.0.0 release](https://github.com/pixelit-project/PixelIt/releases/tag/3.0.0) must contain this source. Firmware initial values apply before saved settings are loaded.
+This reference follows the [3.2.0 firmware source](https://github.com/pixelit-project/PixelIt/tree/3.2.0), including `src/Api.cpp`, `src/ScreenContent.cpp`, `src/Display.cpp`, `src/Configuration.cpp` and `include/ScreenLimits.h`. Firmware initial values apply before saved settings are loaded.

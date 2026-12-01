@@ -9,7 +9,7 @@ Connect PixelIt through the [PixelIt custom integration](#pixelit-custom-integra
 
 ## PixelIt custom integration
 
-The [PixelIt integration](https://github.com/pixelit-project/ha-pixelit) connects Home Assistant directly to the display over WebSocket, without an MQTT broker. It uses the WebSocket control and liveview interface available in stable PixelIt firmware **3.0.0**. Home Assistant **2025.10 or newer** is required.
+The [PixelIt integration](https://github.com/pixelit-project/ha-pixelit) connects Home Assistant directly to the display over WebSocket, without an MQTT broker. It uses the WebSocket control and liveview interface available in PixelIt firmware **3.2.0**. Home Assistant **2025.10 or newer** is required.
 
 It provides display power and brightness controls, messages, saved screens, playlists, temporary alerts and a dashboard card mirroring the physical display. Sensor readings depend on the installed hardware; diagnostic entities are disabled initially. The liveview card receives its data through Home Assistant, so it also works through your existing remote Home Assistant access.
 
@@ -18,7 +18,7 @@ It provides display power and brightness controls, messages, saved screens, play
 The custom integration provides **Automatic brightness** and **Automatic clock**
 switches plus **Clock fallback delay**, adjustable from 1 to 86400 seconds.
 The brightness switch controls ambient-light brightness adjustment at runtime.
-Clock settings are saved on the display. With stable firmware **3.0.1**, changing
+Clock settings are saved on the display. With firmware **3.2.0**, changing
 the automatic clock or its delay **restarts the display**; Home Assistant
 reconnects and resumes its managed playback. Device state feedback updates the
 controls. Clock changes also require Home Assistant to reach HTTP port **80**
@@ -30,13 +30,13 @@ pressed/released state and an event entity reporting `press` and `release`.
 Use the event entity in Home Assistant automations. Initial connection and
 reconnect snapshots do not generate events; disabled buttons are unavailable.
 No MQTT broker or button polling is required. Single-, double- and long-press
-gesture events remain MQTT-only in firmware 3.0.1; direct gesture delivery would
+gesture events remain MQTT-only in firmware 3.2.0; direct gesture delivery would
 require a firmware extension.
 
 The direct clock configuration endpoint and button messages were verified against
-[3.0.1 API source](https://github.com/pixelit-project/PixelIt/blob/3.0.1/src/Api.cpp),
-[configuration](https://github.com/pixelit-project/PixelIt/blob/3.0.1/src/Configuration.cpp)
-and [button handling](https://github.com/pixelit-project/PixelIt/blob/3.0.1/src/Buttons.cpp).
+[3.2.0 API source](https://github.com/pixelit-project/PixelIt/blob/3.2.0/src/Api.cpp),
+[configuration](https://github.com/pixelit-project/PixelIt/blob/3.2.0/src/Configuration.cpp)
+and [button handling](https://github.com/pixelit-project/PixelIt/blob/3.2.0/src/Buttons.cpp).
 These entities require an integration version containing the native controls;
 updating device firmware alone does not add them to the custom integration.
 
@@ -58,8 +58,8 @@ setting determines which releases it checks. Use the entity in automations if
 you want a personal notification. Installation continues through the existing
 WebUI or Webflasher workflow; the entity does not install firmware.
 
-This reporting uses fields verified in stable firmware **3.0.1**
-([source](https://github.com/pixelit-project/PixelIt/blob/3.0.1/src/Sensors.cpp)).
+This reporting uses fields verified in firmware **3.2.0**
+([source](https://github.com/pixelit-project/PixelIt/blob/3.2.0/src/Sensors.cpp)).
 The update entity belongs to the custom integration; firmware and integration
 versions are independent. Existing MQTT update entities remain separate.
 
@@ -146,7 +146,7 @@ on static icons, and do not change screen or alert duration. In an advanced
 `bitmapAnimation` object, the corresponding firmware fields are `animationDelay`,
 `rubberbanding` and `limitLoops`.
 
-With firmware **3.2.0-beta.1 or newer** and a version of the integration that
+With PixelIt 3.2.0 and a version of the integration that
 includes **Gradient cycle**, set it under **Text appearance** to animate a
 gradient or rainbow. In YAML, use `gradient_cycle_ms` with a whole number from
 250 to 60000. For example, add `rainbow: true`, `gradient_direction: left_to_right`
@@ -183,8 +183,7 @@ MQTT can remain enabled, but its discovered entities are separate. Avoid running
 
 ### Bar color effects
 
-Use the [PixelIt 3.2.0-rc.1 release candidate](https://github.com/pixelit-project/PixelIt/releases/tag/3.2.0-rc.1)
-with [version 2.5.2 of the custom integration](https://github.com/pixelit-project/ha-pixelit/releases/tag/v2.5.2).
+Use PixelIt 3.2.0 with [version 2.5.2 of the custom integration](https://github.com/pixelit-project/ha-pixelit/releases/tag/v2.5.2).
 In **Developer tools > Actions**, open **Bar
 effects** and enter a YAML list in **Bars (YAML)**. Each bar can have a solid
 color, a gradient or a rainbow, an optional color cycle and individual LED
@@ -239,13 +238,13 @@ The sections below describe the alternative built-in MQTT connection. Its discov
 These steps use Home Assistant's built-in MQTT integration.
 
 1. Set up an MQTT broker reachable by both Home Assistant and PixelIt. See Home Assistant's [broker setup instructions](https://www.home-assistant.io/integrations/mqtt/#setting-up-a-broker).
-2. In Home Assistant, open **Settings > Devices & services**, add **MQTT**, and connect it to that broker. Keep MQTT discovery enabled with the discovery prefix `homeassistant`; PixelIt 3.0.0 uses this fixed discovery prefix.
+2. In Home Assistant, open **Settings > Devices & services**, add **MQTT**, and connect it to that broker. Keep MQTT discovery enabled with the discovery prefix `homeassistant`; PixelIt uses this fixed discovery prefix.
 3. Open the PixelIt [Webinterface](webinterface.html#options). Under **Options > MQTT**, enable MQTT and enter the broker address, port and credentials. Use an address reachable from PixelIt, not `localhost`.
-4. Enable Home Assistant discovery (`mqttHAdiscoverable`); it always enables per-device topics in 3.0.0, even if `mqttUseDeviceTopic` was disabled. Give each PixelIt a unique hostname. The default master topic is `pixelit/`, including the trailing slash.
+4. Enable Home Assistant discovery (`mqttHAdiscoverable`); it always enables per-device topics since 3.0.0, even if `mqttUseDeviceTopic` was disabled. Give each PixelIt a unique hostname. The default master topic is `pixelit/`, including the trailing slash.
 5. Save the settings and let PixelIt restart. On its MQTT connection, it publishes retained discovery messages under `homeassistant/`.
 6. Open the MQTT integration's device list in Home Assistant and find your PixelIt. Check the entities created for it before using them in automations; entity IDs depend on your installation.
 
-Discovery and per-device topics are enabled by default in firmware 3.0.0, but MQTT itself must be enabled and configured.
+Discovery and per-device topics are enabled by default, but MQTT itself must be enabled and configured.
 
 ## Discovered entities
 
@@ -312,7 +311,7 @@ data:
   retain: false
 ```
 
-Send `sleepMode` separately from screen content. In firmware 3.0.0, a payload containing `sleepMode` skips screen rendering; waking can also restore the previous screen and return before processing other fields. Leave commands unretained so the broker does not replay an old screen whenever PixelIt reconnects.
+Send `sleepMode` separately from screen content. A payload containing `sleepMode` skips screen rendering; waking can also restore the previous screen and return before processing other fields. Leave commands unretained so the broker does not replay an old screen whenever PixelIt reconnects.
 
 ## Automation example
 
@@ -352,13 +351,12 @@ An active forced screen can temporarily block normal MQTT screen commands. Autom
 - **No device appears:** Check that both clients use the same broker, credentials and permitted topics. Home Assistant must use the `homeassistant` discovery prefix. Restart PixelIt to republish discovery after correcting settings.
 - **Only some entities appear:** Check installed/enabled hardware, disabled diagnostic entities and the firmware limitations above. Inspect Home Assistant's MQTT logs for rejected discovery messages.
 - **No text appears:** Verify the exact hostname and prefix, enable per-device topics, wake the display in a separate message, and check for an active forced screen. Subscribe to `pixelit/PixelIt/#` in the MQTT integration to inspect messages, adapting the prefix and hostname.
-- **State is missing or stale:** Inspect the device's `matrixinfo`, `sensor` and `luxsensor` topics. To request fresh matrix information, publish `{"request":true}` to `pixelit/PixelIt/getMatrixinfo`. Firmware 3.0.0 rejects empty query payloads and `{}`. See [MQTT API](api.html#mqtt).
+- **State is missing or stale:** Inspect the device's `matrixinfo`, `sensor` and `luxsensor` topics. To request fresh matrix information, publish `{"request":true}` to `pixelit/PixelIt/getMatrixinfo`. Firmware 3.2.0 rejects empty query payloads and `{}`. See [MQTT API](api.html#mqtt).
 
 ## Sources
 
 - [PixelIt custom integration: installation, configuration, actions and migration](https://github.com/pixelit-project/ha-pixelit)
 - [Integration source verified at commit 2539781](https://github.com/pixelit-project/ha-pixelit/tree/2539781261fa23071f65324257d48a48baba0fae/custom_components/pixelit)
 
-- [PixelIt 3.0.0 release notes](https://github.com/pixelit-project/PixelIt/releases/tag/3.0.0)
-- [Firmware source used for 3.0.0 preparation](https://github.com/pixelit-project/PixelIt/tree/d2d7f2fecf9987fddebb61bb978dc6b153a1178b): `src/Api.cpp`, `src/Mqtt.cpp`, `src/HAText.cpp` and the Home Assistant discovery helpers in `include/`.
+- [PixelIt 3.2.0 firmware source](https://github.com/pixelit-project/PixelIt/tree/3.2.0): `src/Api.cpp`, `src/Mqtt.cpp`, `src/HAText.cpp` and the Home Assistant discovery helpers in `include/`.
 - [Home Assistant MQTT documentation](https://www.home-assistant.io/integrations/mqtt/)
