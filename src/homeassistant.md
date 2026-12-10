@@ -135,6 +135,8 @@ With an integration version that includes **Scroll speed**, set it under
 `scroll_delay: 40` to the example above. The setting accepts whole milliseconds
 per pixel step (10–10,000). Lower values scroll faster. Leave the field blank
 to use the display's default scroll speed.
+For a **Custom screen (YAML)**, set the speed with `scrollTextDelay` under
+`screen.text`. The separate **Scroll speed** field applies to messages.
 
 For an animated Gallery icon, add `icon: 42` (replace 42 with your Gallery ID).
 In the icon animation settings, `icon_animation_delay` sets milliseconds between frames
