@@ -215,7 +215,9 @@
   async function loadJSON() {
     const response = await fetch('meta.json');
     if (!response.ok) throw new Error('Firmware metadata could not be loaded.');
-    const data = await response.json();
+    const data = (await response.json()).filter(
+      entry => entry.chipFamily === 'ESP8266' || entry['full-upgrade']
+    );
     selectElement.replaceChildren();
     const isPrerelease = entry => entry.prerelease ?? entry.beta;
     const stableVersions = data.filter(entry => !isPrerelease(entry) && !entry.testing);
@@ -239,7 +241,7 @@
           const option = document.createElement('option');
           option.value = `./manifest/${x.manifest}`;
           option.dataset.prerelease = String(isPrerelease(x));
-          option.text = `${x.version.replace('v', '')} (${x.chipFamily}) ${x.enviroment} ${x.chipFamily.startsWith('ESP32') ? `${x['full-upgrade'] ? '[ first install ]' : '[ update ]'}` : ''}`;
+          option.text = `${x.version.replace('v', '')} (${x.chipFamily}) ${x.enviroment} ${x['full-upgrade'] ? '[ first install ]' : ''}`;
           group.appendChild(option);
         });
       });

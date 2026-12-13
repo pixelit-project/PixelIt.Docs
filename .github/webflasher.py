@@ -135,7 +135,7 @@ def main(download_missing=False):
         entries = [firmware_data(path.name) for path in sorted(firmware_dir.glob("*.bin"))]
         selected = select_firmware(entries, releases)
     installable = [entry for entry in selected
-                   if entry["chipFamily"] != "ESP32-C3" or entry["full-upgrade"]]
+                   if entry["chipFamily"] == "ESP8266" or entry["full-upgrade"]]
     manifest_dir = ROOT / "manifest"
     manifest_dir.mkdir(exist_ok=True)
     # Validate release selection before writing or removing any assets.

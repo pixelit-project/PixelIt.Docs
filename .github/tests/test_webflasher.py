@@ -55,10 +55,10 @@ class WebflasherTests(unittest.TestCase):
             with patch.object(webflasher, 'ROOT', root), patch.object(webflasher, 'latest_releases', return_value=(stable, rc)):
                 webflasher.main()
             entries = json.loads((root / 'meta.json').read_text())
-            self.assertEqual([entry['version'] for entry in entries], ['v2.6.0'] * 2 + ['v2.7.0-rc.0'] * 2)
+            self.assertEqual([entry['version'] for entry in entries], ['v2.6.0', 'v2.7.0-rc.0'])
             self.assertTrue(all(entry['prerelease'] for entry in entries[2:]))
-            self.assertEqual({entry['full-upgrade'] for entry in entries[:2]}, {False, True})
-            self.assertEqual(len(list((root / 'manifest').glob('*.json'))), 4)
+            self.assertEqual({entry['full-upgrade'] for entry in entries}, {True})
+            self.assertEqual(len(list((root / 'manifest').glob('*.json'))), 2)
             self.assertEqual(len(list((root / 'firmware').glob('*.bin'))), 4)
             self.assertTrue((root / 'manifest' / 'README.txt').exists())
             for entry in entries:
